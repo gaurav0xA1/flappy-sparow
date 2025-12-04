@@ -1,0 +1,378 @@
+.App {
+  text-align: center;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.game-container {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.game-area {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #4ec0ca 0%, #87ceeb 80%, #d4a574 80%, #d4a574 100%);
+  overflow: hidden;
+}
+
+.bird {
+  position: absolute;
+  transition: transform 0.1s;
+  object-fit: contain;
+}
+
+.pipe {
+  position: absolute;
+  background: linear-gradient(to right, 
+    #ffd700 0%, 
+    #ffe135 20%, 
+    #ffed4e 40%, 
+    #ffe135 60%, 
+    #ffd700 80%, 
+    #c9a500 100%);
+  border-radius: 15px;
+  box-shadow: 
+    inset 2px 2px 10px rgba(255, 255, 255, 0.5),
+    inset -2px -2px 10px rgba(201, 165, 0, 0.5),
+    0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.pipe-top {
+  top: 0;
+}
+
+.pipe-bottom {
+  bottom: 0;
+}
+
+.score {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 72px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  z-index: 20;
+}
+
+.overlay h1 {
+  font-size: 72px;
+  margin-bottom: 30px;
+  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8);
+}
+
+.overlay p {
+  font-size: 32px;
+  margin-bottom: 30px;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+}
+
+.overlay button {
+  padding: 20px 40px;
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+  background: #ff6347;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s;
+}
+
+.overlay button:hover {
+  background: #ff4500;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+}
+
+.overlay button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.intro-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  animation: fadeIn 1s ease-in;
+  position: relative;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.intro-content {
+  text-align: center;
+  animation: slideUp 1s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.intro-title {
+  font-size: 96px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5);
+  margin-bottom: 40px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.intro-sparrow {
+  width: 150px;
+  height: 150px;
+  margin: 30px auto;
+  display: block;
+  animation: bounce 1.5s ease-in-out infinite;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.intro-text {
+  font-size: 42px;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  margin: 20px 0 40px 0;
+}
+
+.play-button {
+  padding: 25px 60px;
+  font-size: 36px;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #ff6347 0%, #ff4500 100%);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.play-button:hover {
+  background: linear-gradient(135deg, #ff4500 0%, #ff2400 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.4);
+}
+
+.play-button:active {
+  transform: translateY(0);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.mute-button {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  width: 70px;
+  height: 70px;
+  font-size: 36px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.mute-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.8);
+  transform: scale(1.1);
+}
+
+.mute-button:active {
+  transform: scale(0.95);
+}
+
+/* Mobile Responsive Styles (Tablets and Phones) */
+@media (max-width: 768px) {
+  .score {
+    font-size: 48px;
+    top: 20px;
+  }
+
+  .overlay h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+  }
+
+  .overlay p {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .overlay button {
+    padding: 15px 30px;
+    font-size: 20px;
+  }
+
+  .intro-title {
+    font-size: 64px;
+    margin-bottom: 30px;
+  }
+
+  .intro-sparrow {
+    width: 100px;
+    height: 100px;
+    margin: 20px auto;
+  }
+
+  .intro-text {
+    font-size: 28px;
+    margin: 15px 0 30px 0;
+  }
+
+  .play-button {
+    padding: 20px 50px;
+    font-size: 28px;
+    letter-spacing: 2px;
+  }
+
+  .mute-button {
+    width: 50px;
+    height: 50px;
+    font-size: 28px;
+    top: 20px;
+    right: 20px;
+  }
+}
+
+/* Smartwatch Responsive Styles (Very Small Screens) */
+@media (max-width: 300px) {
+  .score {
+    font-size: 24px;
+    top: 10px;
+  }
+
+  .overlay h1 {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .overlay p {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .overlay button {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .intro-title {
+    font-size: 32px;
+    margin-bottom: 15px;
+  }
+
+  .intro-sparrow {
+    width: 50px;
+    height: 50px;
+    margin: 10px auto;
+  }
+
+  .intro-text {
+    font-size: 14px;
+    margin: 10px 0 15px 0;
+  }
+
+  .play-button {
+    padding: 12px 30px;
+    font-size: 16px;
+    letter-spacing: 1px;
+    border-radius: 25px;
+  }
+
+  .mute-button {
+    width: 35px;
+    height: 35px;
+    font-size: 18px;
+    top: 10px;
+    right: 10px;
+    border-width: 2px;
+  }
+
+  .pipe {
+    border-radius: 8px;
+  }
+}
+
+/* Disable hover effects on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .play-button:hover {
+    transform: none;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .mute-button:hover {
+    transform: none;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .overlay button:hover {
+    transform: none;
+    background: #ff6347;
+  }
+}
