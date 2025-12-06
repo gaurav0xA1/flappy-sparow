@@ -1,0 +1,18 @@
+{
+  "files": {
+    "main.css": "/flappy-sparow/static/css/main.941d4feb.css",
+    "main.js": "/flappy-sparow/static/js/main.aec45105.js",
+    "static/media/intro.mp3": "/flappy-sparow/static/media/intro.ff4f46b3f005628eca48.mp3",
+    "static/media/intro-bgm.mp3": "/flappy-sparow/static/media/intro-bgm.7e951b802fbabb2b8e65.mp3",
+    "static/media/sparrow.png": "/flappy-sparow/static/media/sparrow.cada9fcfb32e4d317ff1.png",
+    "static/media/bhag-bgm.mp3": "/flappy-sparow/static/media/bhag-bgm.bd41fe0f2089c9356aad.mp3",
+    "static/media/sparrow.mp3": "/flappy-sparow/static/media/sparrow.709ee8551e770b3bcd9f.mp3",
+    "index.html": "/flappy-sparow/index.html",
+    "main.941d4feb.css.map": "/flappy-sparow/static/css/main.941d4feb.css.map",
+    "main.aec45105.js.map": "/flappy-sparow/static/js/main.aec45105.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.941d4feb.css",
+    "static/js/main.aec45105.js"
+  ]
+}
