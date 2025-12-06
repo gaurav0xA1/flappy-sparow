@@ -48,6 +48,8 @@ function App() {
   const bgmRef = useRef(null);
   const introRef = useRef(null);
   const introBgmRef = useRef(null);
+  const lastFrameTime = useRef(Date.now());
+  const frameSkip = useRef(0);
 
   // Setup audio files
   useEffect(() => {
@@ -108,8 +110,19 @@ function App() {
 
   useEffect(() => {
     if (gameStarted && !gameOver) {
-      gameLoop.current = setInterval(() => {
-        // Update bird position
+      const gameLoopFunction = () => {
+        const now = Date.now();
+        const deltaTime = now - lastFrameTime.current;
+        
+        // Target 30 FPS on mobile for better performance
+        if (deltaTime < 33) {
+          gameLoop.current = requestAnimationFrame(gameLoopFunction);
+          return;
+        }
+        
+        lastFrameTime.current = now;
+        
+        // Batch all state updates together
         setBirdPosition((pos) => {
           const newPos = pos + birdVelocity;
           if (newPos < 0 || newPos > gameHeight - BIRD_SIZE) {
@@ -119,53 +132,79 @@ function App() {
           return newPos;
         });
 
-        // Update bird velocity
         setBirdVelocity((vel) => vel + GRAVITY);
 
-        // Update pipes
         setPipes((currentPipes) => {
-          // Move all pipes left
-          const movedPipes = currentPipes.map((pipe) => ({
-            ...pipe,
-            x: pipe.x - PIPE_SPEED
-          }));
-
-          // Remove pipes that are off screen
-          const visiblePipes = movedPipes.filter((pipe) => pipe.x > -PIPE_WIDTH - 50);
+          let needsUpdate = false;
+          const updatedPipes = [];
+          
+          // Efficient single-pass update
+          for (let i = 0; i < currentPipes.length; i++) {
+            const pipe = currentPipes[i];
+            const newX = pipe.x - PIPE_SPEED;
+            
+            // Keep pipes that are still visible
+            if (newX > -PIPE_WIDTH - 50) {
+              updatedPipes.push({
+                x: newX,
+                topHeight: pipe.topHeight,
+                passed: pipe.passed
+              });
+            } else {
+              needsUpdate = true;
+            }
+          }
 
           // Add new pipe if needed
-          const lastPipe = visiblePipes[visiblePipes.length - 1];
-          const needsNewPipe = !lastPipe || lastPipe.x < gameWidth - PIPE_SPACING;
-
-          if (needsNewPipe) {
+          const lastPipe = updatedPipes[updatedPipes.length - 1];
+          if (!lastPipe || lastPipe.x < gameWidth - PIPE_SPACING) {
             const minTopHeight = 100;
             const maxTopHeight = gameHeight - PIPE_GAP - 200;
             const topHeight = Math.random() * (maxTopHeight - minTopHeight) + minTopHeight;
             
-            visiblePipes.push({
+            updatedPipes.push({
               x: gameWidth + 50,
               topHeight: topHeight,
               passed: false,
             });
+            needsUpdate = true;
           }
 
-          return visiblePipes;
+          return needsUpdate || updatedPipes.length !== currentPipes.length ? updatedPipes : currentPipes;
         });
-      }, 1000 / 60);
+        
+        gameLoop.current = requestAnimationFrame(gameLoopFunction);
+      };
 
-      return () => clearInterval(gameLoop.current);
+      gameLoop.current = requestAnimationFrame(gameLoopFunction);
+
+      return () => {
+        if (gameLoop.current) {
+          cancelAnimationFrame(gameLoop.current);
+        }
+      };
     }
   }, [gameStarted, gameOver, birdVelocity, gameWidth, gameHeight]);
 
   useEffect(() => {
-    if (!gameStarted || gameOver) return;
+    if (!gameStarted || gameOver || pipes.length === 0) return;
 
-    // Check collision with proper hitbox
-    pipes.forEach((pipe) => {
-      const birdLeft = 50;
-      const birdRight = 50 + BIRD_SIZE;
-      const birdTop = birdPosition;
-      const birdBottom = birdPosition + BIRD_SIZE;
+    const birdLeft = 50;
+    const birdRight = 50 + BIRD_SIZE;
+    const birdTop = birdPosition;
+    const birdBottom = birdPosition + BIRD_SIZE;
+
+    // Only check collision with pipes near the bird (optimization)
+    let hasCollision = false;
+    let scoreUpdated = false;
+
+    for (let i = 0; i < pipes.length; i++) {
+      const pipe = pipes[i];
+      
+      // Skip pipes that are too far away
+      if (pipe.x > birdRight + 100 || pipe.x + PIPE_WIDTH < birdLeft - 100) {
+        continue;
+      }
 
       const pipeLeft = pipe.x;
       const pipeRight = pipe.x + PIPE_WIDTH;
@@ -178,21 +217,30 @@ function App() {
       if (horizontalOverlap) {
         // Check if bird is outside the gap (hitting top or bottom pipe)
         if (birdTop < gapTop - 5 || birdBottom > gapBottom + 5) {
-          audioRef.current.currentTime = 0;
-          audioRef.current.play();
-          if (bgmRef.current) {
-            bgmRef.current.pause();
-          }
-          setGameOver(true);
+          hasCollision = true;
+          break;
         }
       }
 
       // Update score
       if (!pipe.passed && pipe.x + PIPE_WIDTH < 50) {
         pipe.passed = true;
-        setScore((s) => s + 1);
+        scoreUpdated = true;
       }
-    });
+    }
+
+    if (hasCollision) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+      if (bgmRef.current) {
+        bgmRef.current.pause();
+      }
+      setGameOver(true);
+    }
+
+    if (scoreUpdated) {
+      setScore((s) => s + 1);
+    }
   }, [pipes, birdPosition, gameStarted, gameOver]);
 
   const handlePlayGame = () => {
@@ -231,6 +279,11 @@ function App() {
     }
   };
 
+  const handleTouchStart = (e) => {
+    e.preventDefault();
+    handleJump();
+  };
+
   useEffect(() => {
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
@@ -253,7 +306,7 @@ function App() {
           </div>
         </div>
       ) : (
-        <div className="game-container" onClick={handleJump}>
+        <div className="game-container" onClick={handleJump} onTouchStart={handleTouchStart}>
           <div className="game-area" style={{ width: gameWidth, height: gameHeight }}>
           {/* Bird */}
           <img

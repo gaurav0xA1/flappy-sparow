@@ -17,28 +17,32 @@
   height: 100%;
   background: linear-gradient(to bottom, #4ec0ca 0%, #87ceeb 80%, #d4a574 80%, #d4a574 100%);
   overflow: hidden;
+  /* Hardware acceleration for mobile */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
 }
 
 .bird {
   position: absolute;
-  transition: transform 0.1s;
   object-fit: contain;
+  /* Hardware acceleration */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  /* Remove transition for better performance */
 }
 
 .pipe {
   position: absolute;
-  background: linear-gradient(to right, 
-    #ffd700 0%, 
-    #ffe135 20%, 
-    #ffed4e 40%, 
-    #ffe135 60%, 
-    #ffd700 80%, 
-    #c9a500 100%);
-  border-radius: 15px;
-  box-shadow: 
-    inset 2px 2px 10px rgba(255, 255, 255, 0.5),
-    inset -2px -2px 10px rgba(201, 165, 0, 0.5),
-    0 0 10px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(to right, #ffd700, #ffe135, #ffd700);
+  border-radius: 12px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+  /* Hardware acceleration */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  /* Simplify for better mobile performance */
 }
 
 .pipe-top {
